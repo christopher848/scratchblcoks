@@ -60,7 +60,9 @@ function paintBlock(info, children, languages) {
       info.isRTL = rtlLanguages.includes(lang.code)
 
       if (
-      type.shape === "ring" ? info.shape === "reporter" : info.shape === "stack"
+        type.shape === "ring"
+          ? info.shape === "reporter"
+          : info.shape === "stack"
       ) {
         info.shape = type.shape
       }
@@ -117,7 +119,9 @@ function paintBlock(info, children, languages) {
               (child.shape === "string" || child.shape === "number")
             ) {
               // Convert string inputs to string arguments, number inputs to number arguments.
-            const labels = child.value.split(/ +/g).map(word => new Label(word))
+              const labels = child.value
+                .split(/ +/g)
+                .map(word => new Label(word))
               child = paintBlock(
                 {
                   shape: "reporter",
@@ -341,6 +345,7 @@ function parseLines(code, languages) {
     next() // '['
     let s = ""
     let escapeV = false
+    const escaped = tok === "\\"
     while (tok && tok !== "]" && tok !== "\n") {
       if (tok === "\\") {
         next()
@@ -359,7 +364,7 @@ function parseLines(code, languages) {
     if (tok === "]") {
       next()
     }
-    if (hexColorPat.test(s)) {
+    if (!escaped && hexColorPat.test(s)) {
       return new Input("color", s)
     }
     return !escapeV && / v$/.test(s)
@@ -394,6 +399,8 @@ function parseLines(code, languages) {
   function pReporter() {
     next() // '('
 
+    const escaped = tok === "\\"
+
     // empty number-dropdown
     if (tok === " ") {
       next()
@@ -420,7 +427,7 @@ function parseLines(code, languages) {
       if (/^[0-9e.-]*$/.test(value)) {
         return new Input("number", value)
       }
-      if (hexColorPat.test(value)) {
+      if (!escaped && hexColorPat.test(value)) {
         return new Input("color", value)
       }
     }
